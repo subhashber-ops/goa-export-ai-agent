@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#12352b">
+  <title>Secure Payment | GOA EXPORT ENTERPRISES</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .payment-wrap{max-width:680px;margin:70px auto;padding:28px 22px;background:#fff;border:1px solid #e5e7eb;border-radius:18px}
+    .payment-wrap h1{font-size:clamp(28px,5vw,42px);margin:8px 0 14px}
+    .payment-wrap p{line-height:1.65;color:#53615b}
+    .payment-status{margin-top:18px;padding:14px;border-radius:10px;background:#f3f6f4;white-space:pre-wrap}
+    .payment-wrap .button{margin-top:18px;cursor:pointer;border:0}
+  </style>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">GOA</span><span>EXPORT <b>ENTERPRISES</b></span></a></header>
+  <main class="payment-wrap">
+    <div class="section-kicker">SECURE CHECKOUT</div>
+    <h1>Pay your trade invoice</h1>
+    <p>Review and pay the payment request issued by GOA EXPORT ENTERPRISES. The amount and currency are retrieved securely from the payment record; they cannot be changed on this page.</p>
+    <div id="payment-status" class="payment-status" role="status" aria-live="polite">Checking your payment request…</div>
+    <button id="pay-button" class="button button-dark" type="button" hidden>Continue to PayPal ↗</button>
+    <p><small>After PayPal confirms the capture, this page will show the confirmed result. Do not close the page while confirmation is processing.</small></p>
+  </main>
+  <script src="payment.js" defer></script>
+</body>
+</html>

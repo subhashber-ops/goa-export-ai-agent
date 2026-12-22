@@ -16,9 +16,31 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply(405, { error: "Method not allowed" });
 
   try {
-    const { action, payment_id, paypal_order_id } = await req.json();
-    if (!["create-order", "capture-order"].includes(action) || typeof payment_id !== "string") {
-      return reply(400, { error: "Invalid request." });
+    // Reject malformed test/client payloads with a clear 400 instead of an opaque 500.
+    let body: Record<string, unknown>;
+    try {
+      const parsed = await req.json();
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return reply(400, { error: "Request body must be a JSON object." });
+      }
+      body = parsed as Record<string, unknown>;
+    } catch {
+      return reply(400, { error: "Invalid JSON request body. Send one valid JSON object." });
+    }
+
+    const action = body.action;
+    const payment_id = body.payment_id;
+    const paypal_order_id = body.paypal_order_id;
+
+    if (action !== "create-order" && action !== "capture-order") {
+      return reply(400, { error: "Invalid action. Use create-order or capture-order." });
+    }
+    if (typeof payment_id !== "string" || !payment_id.trim()) {
+      return reply(400, { error: "A valid payment_id is required." });
+    }
+    if (action === "capture-order" &&
+        (typeof paypal_order_id !== "string" || !paypal_order_id.trim())) {
+      return reply(400, { error: "A valid paypal_order_id is required for capture-order." });
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");

@@ -17,12 +17,12 @@
   form.addEventListener("submit", async event => {
     event.preventDefault(); if (!form.reportValidity()) return;
     const data = new FormData(form);
-    const payload = {name:data.get("name"),email:data.get("email"),product:data.get("product"),quantity:data.get("quantity"),destination:data.get("destination"),details:data.get("details") || "",_subject:"New GOA EXPORT ENTERPRISES enquiry — "+data.get("product")};
+    const payload = {name:data.get("name"),email:data.get("email"),phone:data.get("phone"),product:data.get("product"),quantity:data.get("quantity"),destination:data.get("destination"),details:data.get("details") || "",_subject:"New GOA EXPORT ENTERPRISES enquiry — "+data.get("product")};
     submitButton.disabled = true; status.textContent = "Submitting your enquiry…";
     try {
       if (config.supabaseUrl && config.supabaseAnonKey && window.supabase) {
         const db = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
-        const {error} = await db.from("enquiries").insert([{name:payload.name,email:payload.email,product:payload.product,quantity:payload.quantity,destination:payload.destination,details:payload.details,status:"New"}]);
+        const {error} = await db.from("enquiries").insert([{name:payload.name,email:payload.email,phone:payload.phone,product:payload.product,quantity:payload.quantity,destination:payload.destination,details:payload.details,status:"New"}]);
         if (error) throw error;
         status.textContent = "Thank you. Your enquiry has been saved successfully.";
       } else if (email) {

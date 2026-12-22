@@ -1,6 +1,8 @@
-// Verified contact email supplied by the business owner.
+// Public browser configuration only. Never put a Supabase service_role key here.
 window.GOA_SITE_CONFIG = {
   email: "subhashber@gmail.com",
   phone: "",
-  whatsapp: ""
+  whatsapp: "",
+  supabaseUrl: "",
+  supabaseAnonKey: ""
 };

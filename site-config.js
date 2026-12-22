@@ -1,6 +1,6 @@
-// Update these values with verified business contact details before launch.
+// Verified contact email supplied by the business owner.
 window.GOA_SITE_CONFIG = {
-  email: "",
+  email: "subhashber@gmail.com",
   phone: "",
   whatsapp: ""
 };

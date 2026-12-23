@@ -6,7 +6,53 @@
  const dashboard = document.getElementById('dashboard');
  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) {
    statusLogin.textContent = 'Setup pending: add your Supabase Project URL and anon/public key in site-config.js. No password or secret key belongs in this file.';
-   document.getElementById('login-form').addEventListener('submit', e => e.preventDefault());
+  
+ const agentForm = document.getElementById('agent-form');
+ if (agentForm) agentForm.addEventListener('submit', async e => {
+   e.preventDefault();
+   const status = document.getElementById('agent-status');
+   const resultBox = document.getElementById('agent-result');
+   const button = document.getElementById('agent-run');
+   const type = document.getElementById('agent-type').value;
+   const product = document.getElementById('agent-product').value.trim();
+   let input_data = {};
+   if (type === 'buyer_research') {
+     input_data = { product, target_market: document.getElementById('agent-market').value.trim() };
+     const url = document.getElementById('agent-url').value.trim();
+     if (url) input_data.company_url = url;
+     if (!product || !input_data.target_market) { status.textContent = 'Product and target market are required.'; return; }
+   } else if (type === 'offer_draft') {
+     input_data = {
+       buyer_name: document.getElementById('agent-buyer').value.trim(),
+       product,
+       quantity: document.getElementById('agent-quantity').value.trim(),
+       currency: document.getElementById('agent-currency').value.trim(),
+       unit_price: Number(document.getElementById('agent-price').value)
+     };
+     if (!input_data.buyer_name || !product || !input_data.quantity || !input_data.currency || !Number.isFinite(input_data.unit_price) || input_data.unit_price <= 0) {
+       status.textContent = 'Offer draft ke liye buyer, product, quantity, currency aur positive unit price bharna zaroori hai.'; return;
+     }
+   } else {
+     input_data = { product: product || 'Not specified', purpose: 'Admin review only' };
+   }
+   button.disabled = true; resultBox.textContent = ''; status.textContent = 'Running agent securely with your current admin login…';
+   try {
+     const { data, error } = await db.functions.invoke('AI-agent-', { body: { agent_type: type, input_data } });
+     if (error) {
+       let detail = error.message || 'Function request failed.';
+       if (error.context && typeof error.context.json === 'function') {
+         try { const payload = await error.context.json(); detail = payload.error || JSON.stringify(payload); } catch (_) {}
+       }
+       throw new Error(detail);
+     }
+     status.textContent = 'Agent request completed. Review the result before using it.';
+     resultBox.textContent = JSON.stringify(data, null, 2);
+   } catch (error) {
+     status.textContent = 'Agent error: ' + (error.message || 'Please check Edge Function deployment and admin permissions.');
+   } finally { button.disabled = false; }
+ });
+
+ document.getElementById('login-form').addEventListener('submit', e => e.preventDefault());
    return;
  }
  const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);

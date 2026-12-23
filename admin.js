@@ -96,7 +96,7 @@
     resultBox.textContent = '';
     status.textContent = 'Running agent securely with your current admin login…';
     try {
-      const { data, error } = await db.functions.invoke('ai-agent', { body: { agent_type: type, input_data } });
+      const { data, error } = await db.functions.invoke('AI-agent-', { body: { agent_type: type, input_data } });
       if (error) {
         let detail = error.message || 'Function request failed.';
         if (error.context && typeof error.context.json === 'function') {
